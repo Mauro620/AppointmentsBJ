@@ -17,11 +17,11 @@ from .services import AppointmentService
 
 
 @extend_schema_view(
-    list=extend_schema(responses={200: AppointmentReadSerializer(many=True)}),
-    retrieve=extend_schema(responses={200: AppointmentReadSerializer}),
-    create=extend_schema(request=AppointmentWriteSerializer, responses={201: AppointmentReadSerializer}),
-    partial_update=extend_schema(request=AppointmentWriteSerializer, responses={200: AppointmentReadSerializer}),
-    update=extend_schema(request=AppointmentWriteSerializer, responses={200: AppointmentReadSerializer}),
+    list=extend_schema(tags=["Appointments"], responses={200: AppointmentReadSerializer(many=True)}),
+    retrieve=extend_schema(tags=["Appointments"], responses={200: AppointmentReadSerializer}),
+    create=extend_schema(tags=["Appointments"], request=AppointmentWriteSerializer, responses={201: AppointmentReadSerializer}),
+    partial_update=extend_schema(tags=["Appointments"], request=AppointmentWriteSerializer, responses={200: AppointmentReadSerializer}),
+    update=extend_schema(tags=["Appointments"], request=AppointmentWriteSerializer, responses={200: AppointmentReadSerializer}),
 )
 class AppointmentViewSet(viewsets.ModelViewSet):
     queryset = Appointment.objects.select_related("created_by").all()
@@ -54,6 +54,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         return Response(AppointmentReadSerializer(cancelled).data, status=status.HTTP_200_OK)
 
     @extend_schema(
+        tags=["Appointments"],
         parameters=[],
         responses={200: PerformanceReportRowSerializer(many=True)},
         description=(

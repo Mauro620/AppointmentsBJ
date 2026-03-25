@@ -9,11 +9,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .serializers import (
+    LoginResponseSerializer,
     LoginSerializer,
     MessageSerializer,
     OTPVerifySerializer,
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
+    RefreshResponseSerializer,
     RegisterSerializer,
     UserReadSerializer,
 )
@@ -50,6 +52,8 @@ class RegisterView(APIView):
     permission_classes = [permissions.AllowAny]
 
     @extend_schema(
+        tags=["Auth"],
+        auth=[],
         request=RegisterSerializer,
         responses={201: UserReadSerializer, 400: OpenApiResponse(description="Validation error")},
     )
@@ -63,7 +67,7 @@ class RegisterView(APIView):
 class VerifyOTPView(APIView):
     permission_classes = [permissions.AllowAny]
 
-    @extend_schema(request=OTPVerifySerializer, responses={200: UserReadSerializer})
+    @extend_schema(tags=["Auth"], auth=[], request=OTPVerifySerializer, responses={200: UserReadSerializer})
     def post(self, request: Request) -> Response:
         serializer = OTPVerifySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -74,14 +78,21 @@ class VerifyOTPView(APIView):
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
 
-    @extend_schema(request=LoginSerializer, responses={200: UserReadSerializer})
+    @extend_schema(tags=["Auth"], auth=[], request=LoginSerializer, responses={200: LoginResponseSerializer})
     def post(self, request: Request) -> Response:
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user, tokens = AccountService.login_user(**serializer.validated_data)
 
-        payload = UserReadSerializer(user).data
-        payload["last_login_at"] = timezone.now().isoformat()
+        payload = {
+            "user": UserReadSerializer(user).data,
+            "tokens": {
+                "access_token": tokens.access_token,
+                "refresh_token": tokens.refresh_token,
+                "token_type": "Bearer",
+            },
+            "last_login_at": timezone.now().isoformat(),
+        }
         response = Response(payload, status=status.HTTP_200_OK)
         set_auth_cookies(response, tokens.access_token, tokens.refresh_token)
         return response
@@ -90,12 +101,19 @@ class LoginView(APIView):
 class RefreshTokenView(APIView):
     permission_classes = [permissions.AllowAny]
 
-    @extend_schema(responses={200: MessageSerializer})
+    @extend_schema(tags=["Auth"], auth=[], request=None, responses={200: RefreshResponseSerializer})
     def post(self, request: Request) -> Response:
         refresh_token = request.COOKIES.get(settings.SIMPLE_JWT["AUTH_COOKIE_REFRESH"])
         access_token = AccountService.rotate_access_token(refresh_token or "")
 
-        response = Response({"detail": "Token refreshed"}, status=status.HTTP_200_OK)
+        response = Response(
+            {
+                "detail": "Token refreshed",
+                "access_token": access_token,
+                "token_type": "Bearer",
+            },
+            status=status.HTTP_200_OK,
+        )
         response.set_cookie(
             key=settings.SIMPLE_JWT["AUTH_COOKIE"],
             value=access_token,
@@ -110,7 +128,7 @@ class RefreshTokenView(APIView):
 class LogoutView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
-    @extend_schema(responses={200: MessageSerializer})
+    @extend_schema(tags=["Auth"], request=None, responses={200: MessageSerializer})
     def post(self, request: Request) -> Response:
         refresh_token = request.COOKIES.get(settings.SIMPLE_JWT["AUTH_COOKIE_REFRESH"])
         AccountService.logout(refresh_token)
@@ -123,7 +141,7 @@ class LogoutView(APIView):
 class PasswordResetRequestView(APIView):
     permission_classes = [permissions.AllowAny]
 
-    @extend_schema(request=PasswordResetRequestSerializer, responses={200: MessageSerializer})
+    @extend_schema(tags=["Auth"], auth=[], request=PasswordResetRequestSerializer, responses={200: MessageSerializer})
     def post(self, request: Request) -> Response:
         serializer = PasswordResetRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -137,7 +155,7 @@ class PasswordResetRequestView(APIView):
 class PasswordResetConfirmView(APIView):
     permission_classes = [permissions.AllowAny]
 
-    @extend_schema(request=PasswordResetConfirmSerializer, responses={200: MessageSerializer})
+    @extend_schema(tags=["Auth"], auth=[], request=PasswordResetConfirmSerializer, responses={200: MessageSerializer})
     def post(self, request: Request) -> Response:
         serializer = PasswordResetConfirmSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

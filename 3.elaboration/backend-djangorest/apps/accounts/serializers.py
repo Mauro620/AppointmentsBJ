@@ -10,6 +10,23 @@ class UserReadSerializer(serializers.ModelSerializer):
         fields = ("id", "email", "full_name", "role", "is_active", "created_at", "updated_at")
 
 
+class TokenPairSerializer(serializers.Serializer):
+    access_token = serializers.CharField()
+    refresh_token = serializers.CharField()
+    token_type = serializers.CharField(default="Bearer")
+
+
+class LoginResponseSerializer(serializers.Serializer):
+    user = UserReadSerializer()
+    tokens = TokenPairSerializer()
+
+
+class RefreshResponseSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+    access_token = serializers.CharField()
+    token_type = serializers.CharField(default="Bearer")
+
+
 class RegisterSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)

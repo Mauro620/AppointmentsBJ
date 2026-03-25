@@ -155,6 +155,21 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'API para gestionar citas de entrega con autenticacion segura.',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
+    'TAGS': [
+        {'name': 'Auth', 'description': 'Registro, OTP, login, refresh, logout y reset de password.'},
+        {'name': 'Appointments', 'description': 'CRUD de citas y reporte de rendimiento.'},
+    ],
+    'SECURITY': [{'cookieAuth': []}, {'bearerAuth': []}],
+    'APPEND_COMPONENTS': {
+        'securitySchemes': {
+            'bearerAuth': {
+                'type': 'http',
+                'scheme': 'bearer',
+                'bearerFormat': 'JWT',
+                'description': 'Use access token from /api/v1/auth/login/ response body.',
+            }
+        }
+    },
 }
 
 
