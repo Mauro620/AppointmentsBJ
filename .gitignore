@@ -1,0 +1,26 @@
+# --- Python / Django ---
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+db.sqlite3
+media/
+staticfiles/
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+build/
+.vercel
+*.tsbuildinfo
+
+# --- OS / IDE ---
+.DS_Store
+.vscode/
+.idea/
+
+# --- Docker ---
+.docker/
+*/data/pgdata/

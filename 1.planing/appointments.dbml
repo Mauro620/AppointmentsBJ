@@ -1,0 +1,42 @@
+Table users {
+  id uuid [pk]
+  email varchar [unique]
+  password_hash varchar
+  full_name varchar
+  role varchar 
+  is_active boolean [default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table appointments {
+  id uuid [pk]
+  supplier varchar 
+  product_line varchar 
+  scheduled_at timestamp 
+  delivered_at timestamp [null] 
+  status varchar [default: 'scheduled'] // scheduled, delivered, cancelled
+  observations text [null]
+  created_by uuid
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table auth_otps {
+  id uuid [pk]
+  user_id uuid
+  code varchar(6)
+  expires_at timestamp
+  is_used boolean [default: false]
+}
+
+Table password_resets {
+  id uuid [pk]
+  user_id uuid
+  token varchar [unique]
+  expires_at timestamp
+}
+
+Ref: appointments.created_by > users.id
+Ref: auth_otps.user_id > users.id
+Ref: password_resets.user_id > users.id
