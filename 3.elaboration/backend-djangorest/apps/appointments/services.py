@@ -11,6 +11,11 @@ from .models import Appointment
 class AppointmentService:
     ALLOWED_TRANSITIONS: dict[str, set[str]] = {
         Appointment.StatusChoices.SCHEDULED: {
+            Appointment.StatusChoices.IN_PROGRESS,
+            Appointment.StatusChoices.DELIVERED,
+            Appointment.StatusChoices.CANCELLED,
+        },
+        Appointment.StatusChoices.IN_PROGRESS: {
             Appointment.StatusChoices.DELIVERED,
             Appointment.StatusChoices.CANCELLED,
         },
@@ -54,7 +59,7 @@ class AppointmentService:
 
         if next_status == Appointment.StatusChoices.DELIVERED and appointment.delivered_at is None:
             appointment.delivered_at = timezone.now()
-        if next_status == Appointment.StatusChoices.CANCELLED:
+        if next_status in {Appointment.StatusChoices.CANCELLED, Appointment.StatusChoices.IN_PROGRESS}:
             appointment.delivered_at = None
 
         appointment.save()
@@ -63,8 +68,11 @@ class AppointmentService:
     @staticmethod
     @transaction.atomic
     def cancel_appointment(appointment: Appointment) -> Appointment:
-        if appointment.status != Appointment.StatusChoices.SCHEDULED:
-            raise ValidationError("Only scheduled appointments can be cancelled")
+        if appointment.status not in {
+            Appointment.StatusChoices.SCHEDULED,
+            Appointment.StatusChoices.IN_PROGRESS,
+        }:
+            raise ValidationError("Only scheduled or in-progress appointments can be cancelled")
         appointment.status = Appointment.StatusChoices.CANCELLED
         appointment.delivered_at = None
         appointment.save(update_fields=["status", "delivered_at", "updated_at"])
@@ -134,19 +142,9 @@ class AppointmentService:
 
     @staticmethod
     def get_filter_options() -> dict[str, list[str]]:
-        suppliers = (
-            Appointment.objects.exclude(supplier="")
-            .values_list("supplier", flat=True)
-            .distinct()
-            .order_by("supplier")
-        )
-        product_lines = (
-            Appointment.objects.exclude(product_line="")
-            .values_list("product_line", flat=True)
-            .distinct()
-            .order_by("product_line")
-        )
+        suppliers = [choice[0] for choice in Appointment.SupplierChoices.choices]
+        product_lines = [choice[0] for choice in Appointment.ProductLineChoices.choices]
         return {
-            "suppliers": list(suppliers),
-            "product_lines": list(product_lines),
+            "suppliers": suppliers,
+            "product_lines": product_lines,
         }

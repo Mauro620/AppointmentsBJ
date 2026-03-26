@@ -5,13 +5,25 @@ from apps.common.models import BaseModel
 
 
 class Appointment(BaseModel):
-    class StatusChoices(models.TextChoices):
-        SCHEDULED = "scheduled", "Scheduled"
-        DELIVERED = "delivered", "Delivered"
-        CANCELLED = "cancelled", "Cancelled"
+    class SupplierChoices(models.TextChoices):
+        A = "A", "Proveedor A"
+        B = "B", "Proveedor B"
+        C = "C", "Proveedor C"
 
-    supplier = models.CharField(max_length=120)
-    product_line = models.CharField(max_length=120)
+    class ProductLineChoices(models.TextChoices):
+        T_SHIRTS = "Camisetas", "Camisetas"
+        PANTS = "Pantalones", "Pantalones"
+        SHOES = "Zapatos", "Zapatos"
+        ACCESSORIES = "Accesorios", "Accesorios"
+
+    class StatusChoices(models.TextChoices):
+        SCHEDULED = "scheduled", "Programada"
+        IN_PROGRESS = "in_progress", "En proceso"
+        DELIVERED = "delivered", "Entregada"
+        CANCELLED = "cancelled", "Cancelada"
+
+    supplier = models.CharField(max_length=120, choices=SupplierChoices.choices)
+    product_line = models.CharField(max_length=20, choices=ProductLineChoices.choices)
     scheduled_at = models.DateTimeField()
     delivered_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=StatusChoices.choices, default=StatusChoices.SCHEDULED)

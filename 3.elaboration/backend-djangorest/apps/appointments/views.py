@@ -8,6 +8,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from .models import Appointment
+from .filters import AppointmentFilter
 from .serializers import (
     AppointmentReadSerializer,
     AppointmentWriteSerializer,
@@ -26,7 +27,7 @@ from .services import AppointmentService
 class AppointmentViewSet(viewsets.ModelViewSet):
     queryset = Appointment.objects.select_related("created_by").all().order_by("scheduled_at")
     permission_classes = [permissions.IsAuthenticated]
-    filterset_fields = ["supplier", "product_line", "status"]
+    filterset_class = AppointmentFilter
     ordering_fields = ["scheduled_at", "created_at"]
 
     def get_serializer_class(self) -> type[AppointmentWriteSerializer] | type[AppointmentReadSerializer]:

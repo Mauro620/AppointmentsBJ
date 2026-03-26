@@ -23,7 +23,7 @@ class AppointmentApiTests(APITestCase):
     def test_cannot_create_appointment_in_past(self) -> None:
         self.client.force_authenticate(user=self.user)
         payload = {
-            "supplier": "Proveedor A",
+            "supplier": "A",
             "product_line": "Camisetas",
             "scheduled_at": (timezone.now() - timedelta(hours=2)).isoformat(),
             "status": Appointment.StatusChoices.SCHEDULED,
@@ -38,7 +38,7 @@ class AppointmentApiTests(APITestCase):
     def test_cannot_transition_from_delivered_to_scheduled(self) -> None:
         self.client.force_authenticate(user=self.user)
         appointment = Appointment.objects.create(
-            supplier="Proveedor B",
+            supplier="B",
             product_line="Pantalones",
             scheduled_at=timezone.now() - timedelta(days=1),
             delivered_at=timezone.now() - timedelta(hours=12),
@@ -64,7 +64,7 @@ class AppointmentApiTests(APITestCase):
         self.client.force_authenticate(user=self.user)
         scheduled_at = timezone.now() - timedelta(hours=3)
         Appointment.objects.create(
-            supplier="Proveedor C",
+            supplier="C",
             product_line="Accesorios",
             scheduled_at=scheduled_at,
             delivered_at=scheduled_at + timedelta(hours=1),

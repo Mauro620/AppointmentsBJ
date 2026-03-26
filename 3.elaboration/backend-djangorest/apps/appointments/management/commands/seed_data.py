@@ -52,8 +52,8 @@ class Command(BaseCommand):
                 user.save(update_fields=["password", "updated_at"])
             users.append(user)
 
-        suppliers = ["Proveedor A", "Proveedor B", "Proveedor C"]
-        product_lines = ["Camisetas", "Pantalones", "Chaquetas", "Accesorios"]
+        suppliers = [choice[0] for choice in Appointment.SupplierChoices.choices]
+        product_lines = [choice[0] for choice in Appointment.ProductLineChoices.choices]
 
         existing_count = Appointment.objects.count()
         to_create = max(0, 20 - existing_count)
@@ -64,6 +64,7 @@ class Command(BaseCommand):
             status = random.choice(
                 [
                     Appointment.StatusChoices.SCHEDULED,
+                    Appointment.StatusChoices.IN_PROGRESS,
                     Appointment.StatusChoices.DELIVERED,
                     Appointment.StatusChoices.CANCELLED,
                 ]
