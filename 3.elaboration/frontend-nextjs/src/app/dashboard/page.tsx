@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
-import { AppointmentForm } from "@/src/components/appointments/AppointmentForm";
+import { CreateAppointmentDrawer } from "@/src/components/appointments/CreateAppointmentDrawer";
 import { AppointmentList } from "@/src/components/appointments/AppointmentList";
 import { useAppointments } from "@/src/hooks/useAppointments";
+import { AppointmentStatus } from "@/src/types/models";
 
 export default function DashboardPage() {
   const {
@@ -12,40 +14,68 @@ export default function DashboardPage() {
     filters,
     error,
     isLoading,
+    options,
+    updatingId,
     setFilters,
     createAppointment,
+    updateAppointment,
   } = useAppointments({});
+
+  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    const openDrawer = () => setIsDrawerOpen(true);
+    window.addEventListener("open-create-appointment", openDrawer);
+    return () => window.removeEventListener("open-create-appointment", openDrawer);
+  }, []);
+
+  const handleStatusChange = async (id: string, status: AppointmentStatus): Promise<void> => {
+    await updateAppointment(id, { status });
+  };
 
   return (
     <main className="page-enter py-6 md:py-10">
       <header className="mb-5 flex flex-col gap-3 md:mb-8 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="font-[var(--font-display)] text-2xl font-bold text-slate-700 md:text-3xl">
+          <h1 className="font-[var(--font-display)] text-2xl font-bold text-slate-900 md:text-3xl">
             Dashboard de Citas
           </h1>
-          <p className="text-sm text-[var(--text-muted)]">Gestion operativa de entregas</p>
+          <p className="text-sm text-slate-600">Gestion operativa de entregas</p>
         </div>
 
-        <Link href="/reports" className="neo-button w-full px-4 py-3 text-center text-sm md:w-auto">
-          Ver reporte
-        </Link>
+        <div className="flex w-full flex-wrap gap-3 md:w-auto">
+          <button
+            type="button"
+            onClick={() => setIsDrawerOpen(true)}
+            className="neo-button min-h-11 w-full px-4 py-3 text-center text-sm md:w-auto"
+          >
+            + Anadir cita
+          </button>
+          <Link href="/reports" className="neo-button min-h-11 w-full px-4 py-3 text-center text-sm md:w-auto">
+            Ver reporte
+          </Link>
+        </div>
       </header>
 
-      <div className="grid gap-5 md:grid-cols-[2fr_1fr] md:items-start">
-        <div className="w-full">
-          <AppointmentList
-            appointments={appointments}
-            filters={filters}
-            isLoading={isLoading}
-            error={error}
-            onFiltersChange={setFilters}
-          />
-        </div>
-
-        <div className="w-full">
-          <AppointmentForm onSubmit={createAppointment} />
-        </div>
+      <div className="w-full max-w-full overflow-x-hidden">
+        <AppointmentList
+          appointments={appointments}
+          filters={filters}
+          isLoading={isLoading}
+          error={error}
+          updatingId={updatingId}
+          onFiltersChange={setFilters}
+          onStatusChange={handleStatusChange}
+        />
       </div>
+
+      <CreateAppointmentDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        onSubmit={createAppointment}
+        supplierOptions={options.suppliers}
+        productLineOptions={options.product_lines}
+      />
     </main>
   );
 }

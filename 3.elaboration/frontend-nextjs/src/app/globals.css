@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --neo-bg: #e7ecf2;
+  --neo-bg: #f0f2f5;
   --neo-surface: #eef2f7;
-  --neo-shadow-dark: #c5ccd5;
+  --neo-shadow-dark: #c7d0db;
   --neo-shadow-light: #ffffff;
-  --text-main: #1f2a37;
-  --text-muted: #6a7685;
+  --text-main: #0f172a;
+  --text-muted: #475569;
 }
 
 * {
@@ -16,14 +16,17 @@
 body {
   margin: 0;
   min-height: 100vh;
+  max-width: 100vw;
+  overflow-x: hidden;
   background:
-    radial-gradient(circle at 10% 10%, rgba(255, 255, 255, 0.9), transparent 35%),
-    radial-gradient(circle at 90% 20%, rgba(220, 228, 239, 0.7), transparent 40%),
+    radial-gradient(circle at 8% 12%, rgba(255, 255, 255, 0.9), transparent 35%),
+    radial-gradient(circle at 88% 15%, rgba(217, 225, 236, 0.75), transparent 42%),
     var(--neo-bg);
   color: var(--text-main);
 }
 
 main {
+  max-width: 100%;
   width: min(1120px, 100% - 1.5rem);
   margin: 0 auto;
 }
@@ -35,11 +38,35 @@ main {
   box-shadow: 8px 8px 16px var(--neo-shadow-dark), -8px -8px 16px var(--neo-shadow-light);
   color: var(--text-main);
   font-weight: 600;
-  transition: transform 150ms ease;
+  min-height: 44px;
+  transition: transform 150ms ease, box-shadow 150ms ease;
 }
 
 .neo-button:active {
   box-shadow: inset 8px 8px 16px var(--neo-shadow-dark), inset -8px -8px 16px var(--neo-shadow-light);
+}
+
+.neo-card {
+  box-shadow: 12px 12px 24px var(--neo-shadow-dark), -12px -12px 24px var(--neo-shadow-light);
+}
+
+.neo-inset {
+  background: var(--neo-surface);
+  box-shadow: inset 6px 6px 12px var(--neo-shadow-dark), inset -6px -6px 12px var(--neo-shadow-light);
+}
+
+.neo-nav-item {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes riseIn {

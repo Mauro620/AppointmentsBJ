@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import {
   AppointmentFilters,
+  AppointmentOptions,
   AppointmentPayload,
   appointmentsService,
 } from "@/src/services/appointments.service";
@@ -14,13 +15,21 @@ export const useAppointments = (initialFilters: AppointmentFilters = {}) => {
   const [filters, setFilters] = useState<AppointmentFilters>(initialFilters);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [options, setOptions] = useState<AppointmentOptions>({
+    suppliers: [],
+    product_lines: [],
+  });
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const loadAppointments = useCallback(async (): Promise<void> => {
     setIsLoading(true);
     setError(null);
     try {
       const response = await appointmentsService.list(filters);
-      setAppointments(response.results);
+      const sorted = [...response.results].sort(
+        (a, b) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime()
+      );
+      setAppointments(sorted);
     } catch {
       setError("No se pudieron cargar las citas");
     } finally {
@@ -31,27 +40,47 @@ export const useAppointments = (initialFilters: AppointmentFilters = {}) => {
   const createAppointment = async (payload: AppointmentPayload): Promise<void> => {
     await appointmentsService.create(payload);
     await loadAppointments();
+    const appointmentOptions = await appointmentsService.options();
+    setOptions(appointmentOptions);
   };
 
   const updateAppointment = async (
     id: string,
     payload: Partial<AppointmentPayload>
   ): Promise<void> => {
-    await appointmentsService.update(id, payload);
-    await loadAppointments();
+    setUpdatingId(id);
+    try {
+      await appointmentsService.update(id, payload);
+      await loadAppointments();
+    } finally {
+      setUpdatingId(null);
+    }
   };
+
+  const loadOptions = useCallback(async (): Promise<void> => {
+    try {
+      const appointmentOptions = await appointmentsService.options();
+      setOptions(appointmentOptions);
+    } catch {
+      setOptions({ suppliers: [], product_lines: [] });
+    }
+  }, []);
 
   useEffect(() => {
     void loadAppointments();
-  }, [loadAppointments]);
+    void loadOptions();
+  }, [loadAppointments, loadOptions]);
 
   return {
     appointments,
     filters,
     isLoading,
     error,
+    options,
+    updatingId,
     setFilters,
     loadAppointments,
+    loadOptions,
     createAppointment,
     updateAppointment,
   };

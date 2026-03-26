@@ -8,6 +8,11 @@ export interface AppointmentFilters {
   page?: number;
 }
 
+export interface AppointmentOptions {
+  suppliers: string[];
+  product_lines: string[];
+}
+
 export type AppointmentPayload = Omit<
   Appointment,
   "id" | "created_at" | "updated_at" | "created_by"
@@ -16,8 +21,13 @@ export type AppointmentPayload = Omit<
 export const appointmentsService = {
   async list(filters: AppointmentFilters): Promise<PaginatedResponse<Appointment>> {
     const response = await api.get<PaginatedResponse<Appointment>>("/v1/appointments/", {
-      params: filters,
+      params: { ...filters, ordering: "scheduled_at" },
     });
+    return response.data;
+  },
+
+  async options(): Promise<AppointmentOptions> {
+    const response = await api.get<AppointmentOptions>("/v1/appointments/options/");
     return response.data;
   },
 

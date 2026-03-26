@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Nunito, Red_Hat_Display } from "next/font/google";
 
+import { BottomNavigation } from "@/src/components/ui/BottomNavigation";
 import "./globals.css";
 
 const display = Red_Hat_Display({
@@ -25,7 +26,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={`${display.variable} ${body.variable}`}>
-      <body className="min-h-screen font-[var(--font-body)]">{children}</body>
+      <body className="min-h-screen bg-slate-100 font-[var(--font-body)] text-slate-900 antialiased">
+        <div className="pb-28 md:pb-32">{children}</div>
+        <BottomNavigation />
+      </body>
     </html>
   );
 }

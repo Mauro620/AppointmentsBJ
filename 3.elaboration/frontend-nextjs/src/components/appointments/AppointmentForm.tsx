@@ -1,18 +1,17 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { NeoAutocomplete } from "@/src/components/ui/NeoAutocomplete";
 import { AppointmentPayload } from "@/src/services/appointments.service";
 
 const appointmentSchema = z.object({
   supplier: z.string().min(2, "Proveedor requerido"),
   product_line: z.string().min(2, "Sublinea requerida"),
-  scheduled_at: z
-    .string()
-    .min(1, "Fecha requerida")
-    .refine((value) => new Date(value).getTime() > Date.now(), "No puede ser en el pasado"),
+  scheduled_date: z.string().min(1, "Fecha requerida"),
+  scheduled_time: z.string().min(1, "Hora requerida"),
   observations: z.string().optional(),
 });
 
@@ -20,10 +19,19 @@ type AppointmentFormValues = z.infer<typeof appointmentSchema>;
 
 interface AppointmentFormProps {
   onSubmit: (payload: AppointmentPayload) => Promise<void>;
+  supplierOptions: string[];
+  productLineOptions: string[];
+  onSuccess?: () => void;
 }
 
-export const AppointmentForm = ({ onSubmit }: AppointmentFormProps) => {
+export const AppointmentForm = ({
+  onSubmit,
+  supplierOptions,
+  productLineOptions,
+  onSuccess,
+}: AppointmentFormProps) => {
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
@@ -33,53 +41,107 @@ export const AppointmentForm = ({ onSubmit }: AppointmentFormProps) => {
     defaultValues: {
       supplier: "",
       product_line: "",
-      scheduled_at: "",
+      scheduled_date: "",
+      scheduled_time: "",
       observations: "",
     },
   });
 
   const submit = async (values: AppointmentFormValues): Promise<void> => {
+    const scheduledAt = new Date(`${values.scheduled_date}T${values.scheduled_time}`);
+
     await onSubmit({
       supplier: values.supplier,
       product_line: values.product_line,
-      scheduled_at: new Date(values.scheduled_at).toISOString(),
+      scheduled_at: scheduledAt.toISOString(),
       delivered_at: null,
       status: "scheduled",
       observations: values.observations || null,
     });
     reset();
+    onSuccess?.();
   };
 
   return (
     <form
-      className="w-full space-y-3 rounded-3xl bg-[var(--neo-surface)] p-4 shadow-[12px_12px_24px_var(--neo-shadow-dark),-12px_-12px_24px_var(--neo-shadow-light)]"
+      id="new-appointment"
+      className="neo-card w-full max-w-full scroll-mt-24 space-y-3 overflow-x-hidden rounded-3xl border border-slate-200/70 bg-[var(--neo-surface)] p-4"
       onSubmit={handleSubmit(submit)}
     >
-      <h2 className="text-base font-semibold text-slate-700">Nueva cita</h2>
+      <h2 className="text-base font-semibold text-slate-900">Nueva cita</h2>
 
-      <input
-        className="w-full rounded-2xl border-0 bg-[var(--neo-surface)] px-4 py-3 text-sm outline-none shadow-[inset_6px_6px_12px_var(--neo-shadow-dark),inset_-6px_-6px_12px_var(--neo-shadow-light)]"
-        placeholder="Proveedor"
-        {...register("supplier")}
+      <Controller
+        name="supplier"
+        control={control}
+        render={({ field }) => (
+          <NeoAutocomplete
+            id="supplier"
+            label="Proveedor"
+            value={field.value}
+            options={supplierOptions}
+            placeholder="Buscar o escribir proveedor"
+            onChange={field.onChange}
+          />
+        )}
       />
       {errors.supplier && <p className="text-xs text-rose-600">{errors.supplier.message}</p>}
 
-      <input
-        className="w-full rounded-2xl border-0 bg-[var(--neo-surface)] px-4 py-3 text-sm outline-none shadow-[inset_6px_6px_12px_var(--neo-shadow-dark),inset_-6px_-6px_12px_var(--neo-shadow-light)]"
-        placeholder="Sublinea"
-        {...register("product_line")}
+      <Controller
+        name="product_line"
+        control={control}
+        render={({ field }) => (
+          <NeoAutocomplete
+            id="product_line"
+            label="Sublinea"
+            value={field.value}
+            options={productLineOptions}
+            placeholder="Buscar o escribir sublinea"
+            onChange={field.onChange}
+          />
+        )}
       />
       {errors.product_line && <p className="text-xs text-rose-600">{errors.product_line.message}</p>}
 
-      <input
-        className="w-full rounded-2xl border-0 bg-[var(--neo-surface)] px-4 py-3 text-sm outline-none shadow-[inset_6px_6px_12px_var(--neo-shadow-dark),inset_-6px_-6px_12px_var(--neo-shadow-light)]"
-        type="datetime-local"
-        {...register("scheduled_at")}
-      />
-      {errors.scheduled_at && <p className="text-xs text-rose-600">{errors.scheduled_at.message}</p>}
+      <div className="grid max-w-full grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="scheduled_date"
+            className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+          >
+            Fecha
+          </label>
+          <input
+            id="scheduled_date"
+            className="neo-inset block min-h-11 w-full max-w-full rounded-2xl border-0 px-4 py-3 text-sm text-slate-900 outline-none"
+            type="date"
+            {...register("scheduled_date")}
+          />
+          {errors.scheduled_date && (
+            <p className="mt-1 text-xs text-rose-600">{errors.scheduled_date.message}</p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="scheduled_time"
+            className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+          >
+            Hora
+          </label>
+          <input
+            id="scheduled_time"
+            className="neo-inset block min-h-11 w-full max-w-full rounded-2xl border-0 px-4 py-3 text-sm text-slate-900 outline-none"
+            type="time"
+            {...register("scheduled_time")}
+          />
+          {errors.scheduled_time && (
+            <p className="mt-1 text-xs text-rose-600">{errors.scheduled_time.message}</p>
+          )}
+        </div>
+      </div>
 
       <textarea
-        className="w-full rounded-2xl border-0 bg-[var(--neo-surface)] px-4 py-3 text-sm outline-none shadow-[inset_6px_6px_12px_var(--neo-shadow-dark),inset_-6px_-6px_12px_var(--neo-shadow-light)]"
+        className="neo-inset block w-full max-w-full rounded-2xl border-0 px-4 py-3 text-sm text-slate-900 outline-none"
         rows={3}
         placeholder="Observaciones"
         {...register("observations")}
@@ -88,7 +150,7 @@ export const AppointmentForm = ({ onSubmit }: AppointmentFormProps) => {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 shadow-[8px_8px_16px_var(--neo-shadow-dark),-8px_-8px_16px_var(--neo-shadow-light)] transition active:shadow-[inset_6px_6px_12px_var(--neo-shadow-dark),inset_-6px_-6px_12px_var(--neo-shadow-light)] disabled:opacity-60"
+        className="neo-button w-full max-w-full rounded-2xl px-4 py-3 text-sm font-semibold text-slate-900 disabled:opacity-60"
       >
         {isSubmitting ? "Guardando..." : "Crear cita"}
       </button>
