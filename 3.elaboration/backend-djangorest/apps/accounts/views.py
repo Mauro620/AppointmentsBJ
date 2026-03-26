@@ -126,7 +126,7 @@ class RefreshTokenView(APIView):
 
 
 class LogoutView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
 
     @extend_schema(tags=["Auth"], request=None, responses={200: MessageSerializer})
     def post(self, request: Request) -> Response:

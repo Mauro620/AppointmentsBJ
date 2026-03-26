@@ -54,10 +54,15 @@ export const useAuth = () => {
   };
 
   const logout = async (): Promise<void> => {
-    await authService.logout();
-    localStorage.removeItem("access_token");
-    setState({ user: null, isLoading: false, error: null });
-    router.push("/login");
+    try {
+      await authService.logout();
+    } catch {
+      // If backend logout fails due to expired credentials, still clear local client auth state.
+    } finally {
+      localStorage.removeItem("access_token");
+      setState({ user: null, isLoading: false, error: null });
+      router.push("/login");
+    }
   };
 
   return { ...state, login, register, verifyOtp, logout };

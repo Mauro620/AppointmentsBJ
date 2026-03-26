@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { CreateAppointmentDrawer } from "@/src/components/appointments/CreateAppointmentDrawer";
@@ -38,25 +37,12 @@ export default function DashboardPage() {
 
   return (
     <main className="page-enter py-6 md:py-10">
-      <header className="mb-5 flex flex-col gap-3 md:mb-8 md:flex-row md:items-center md:justify-between">
+      <header className="mb-5 md:mb-8">
         <div>
           <h1 className="font-[var(--font-display)] text-2xl font-bold text-slate-900 md:text-3xl">
             Dashboard de Citas
           </h1>
           <p className="text-sm text-slate-600">Gestion operativa de entregas</p>
-        </div>
-
-        <div className="flex w-full flex-wrap gap-3 md:w-auto">
-          <button
-            type="button"
-            onClick={() => setIsDrawerOpen(true)}
-            className="neo-button min-h-11 w-full px-4 py-3 text-center text-sm md:w-auto"
-          >
-            + Anadir cita
-          </button>
-          <Link href="/reports" className="neo-button min-h-11 w-full px-4 py-3 text-center text-sm md:w-auto">
-            Ver reporte
-          </Link>
         </div>
       </header>
 

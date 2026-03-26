@@ -57,8 +57,11 @@ class AppointmentService:
         for field, value in payload.items():
             setattr(appointment, field, value)
 
-        if next_status == Appointment.StatusChoices.DELIVERED and appointment.delivered_at is None:
-            appointment.delivered_at = timezone.now()
+        if next_status == Appointment.StatusChoices.DELIVERED:
+            delivered_at = payload.get("delivered_at") or appointment.delivered_at or timezone.now()
+            if delivered_at < appointment.scheduled_at:
+                raise ValidationError("delivered_at cannot be earlier than scheduled_at")
+            appointment.delivered_at = delivered_at
         if next_status in {Appointment.StatusChoices.CANCELLED, Appointment.StatusChoices.IN_PROGRESS}:
             appointment.delivered_at = None
 
@@ -113,6 +116,7 @@ class AppointmentService:
             FROM appointments_appointment
             WHERE status = %s
               AND delivered_at IS NOT NULL
+                            AND delivered_at >= scheduled_at
               AND (%s IS NULL OR scheduled_at >= %s)
               AND (%s IS NULL OR scheduled_at <= %s)
             GROUP BY product_line

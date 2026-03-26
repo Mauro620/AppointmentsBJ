@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { AppointmentCard } from "@/src/components/appointments/AppointmentCard";
 import { Appointment } from "@/src/types/models";
 
@@ -51,6 +53,7 @@ export const AppointmentList = ({
   onStatusChange,
 }: AppointmentListProps) => {
   const page = filters.page ?? 1;
+  const [showDateFilters, setShowDateFilters] = useState<boolean>(false);
 
   const toIsoDateTime = (date: string, isEnd: boolean): string | undefined => {
     if (!date) {
@@ -84,7 +87,7 @@ export const AppointmentList = ({
         })}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-2 sm:grid-cols-2">
         <input
           className="neo-inset w-full rounded-2xl border-0 px-4 py-3 text-sm text-slate-900 outline-none"
           placeholder="Proveedor"
@@ -101,30 +104,59 @@ export const AppointmentList = ({
             onFiltersChange({ ...filters, product_line: event.target.value || undefined, page: 1 })
           }
         />
-        <input
-          className="neo-inset w-full rounded-2xl border-0 px-4 py-3 text-sm text-slate-900 outline-none"
-          type="date"
-          value={fromDateValue}
-          onChange={(event) =>
-            onFiltersChange({
-              ...filters,
-              scheduled_from: toIsoDateTime(event.target.value, false),
-              page: 1,
-            })
-          }
-        />
-        <input
-          className="neo-inset w-full rounded-2xl border-0 px-4 py-3 text-sm text-slate-900 outline-none"
-          type="date"
-          value={toDateValue}
-          onChange={(event) =>
-            onFiltersChange({
-              ...filters,
-              scheduled_to: toIsoDateTime(event.target.value, true),
-              page: 1,
-            })
-          }
-        />
+      </div>
+
+      <div className="rounded-2xl bg-[var(--neo-surface)] p-3 shadow-[8px_8px_16px_var(--neo-shadow-dark),-8px_-8px_16px_var(--neo-shadow-light)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+            Rango de fecha programada
+          </p>
+          <button
+            type="button"
+            className="neo-button min-h-11 rounded-xl px-3 text-xs font-semibold"
+            onClick={() => setShowDateFilters((value) => !value)}
+          >
+            {showDateFilters ? "Ocultar" : "Mostrar"}
+          </button>
+        </div>
+        <p className="mt-1 text-xs text-slate-500">
+          Usa estas fechas para filtrar citas por dia programado (desde/hasta).
+        </p>
+
+        {showDateFilters && (
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">Desde</label>
+              <input
+                className="neo-inset w-full rounded-2xl border-0 px-4 py-3 text-sm text-slate-900 outline-none"
+                type="date"
+                value={fromDateValue}
+                onChange={(event) =>
+                  onFiltersChange({
+                    ...filters,
+                    scheduled_from: toIsoDateTime(event.target.value, false),
+                    page: 1,
+                  })
+                }
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">Hasta</label>
+              <input
+                className="neo-inset w-full rounded-2xl border-0 px-4 py-3 text-sm text-slate-900 outline-none"
+                type="date"
+                value={toDateValue}
+                onChange={(event) =>
+                  onFiltersChange({
+                    ...filters,
+                    scheduled_to: toIsoDateTime(event.target.value, true),
+                    page: 1,
+                  })
+                }
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {isLoading && (
