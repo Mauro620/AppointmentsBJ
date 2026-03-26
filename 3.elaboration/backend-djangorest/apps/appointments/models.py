@@ -23,7 +23,7 @@ class Appointment(BaseModel):
     )
 
     class Meta:
-        ordering = ("-scheduled_at",)
+        ordering = ("scheduled_at",)
         indexes = [
             models.Index(fields=["scheduled_at"]),
             models.Index(fields=["status"]),

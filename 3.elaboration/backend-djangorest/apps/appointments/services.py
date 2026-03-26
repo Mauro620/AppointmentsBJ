@@ -131,3 +131,22 @@ class AppointmentService:
             }
             for row in rows
         ]
+
+    @staticmethod
+    def get_filter_options() -> dict[str, list[str]]:
+        suppliers = (
+            Appointment.objects.exclude(supplier="")
+            .values_list("supplier", flat=True)
+            .distinct()
+            .order_by("supplier")
+        )
+        product_lines = (
+            Appointment.objects.exclude(product_line="")
+            .values_list("product_line", flat=True)
+            .distinct()
+            .order_by("product_line")
+        )
+        return {
+            "suppliers": list(suppliers),
+            "product_lines": list(product_lines),
+        }

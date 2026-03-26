@@ -24,7 +24,7 @@ from .services import AppointmentService
     update=extend_schema(tags=["Appointments"], request=AppointmentWriteSerializer, responses={200: AppointmentReadSerializer}),
 )
 class AppointmentViewSet(viewsets.ModelViewSet):
-    queryset = Appointment.objects.select_related("created_by").all()
+    queryset = Appointment.objects.select_related("created_by").all().order_by("scheduled_at")
     permission_classes = [permissions.IsAuthenticated]
     filterset_fields = ["supplier", "product_line", "status"]
     ordering_fields = ["scheduled_at", "created_at"]
@@ -72,3 +72,13 @@ class AppointmentViewSet(viewsets.ModelViewSet):
 
         report = AppointmentService.get_performance_report(date_from=date_from, date_to=date_to)
         return Response(report, status=status.HTTP_200_OK)
+
+    @extend_schema(
+        tags=["Appointments"],
+        parameters=[],
+        responses={200: dict},
+        description="Returns distinct suppliers and product lines for autocomplete inputs.",
+    )
+    @action(detail=False, methods=["get"], url_path="options")
+    def options(self, request: Request) -> Response:
+        return Response(AppointmentService.get_filter_options(), status=status.HTTP_200_OK)
