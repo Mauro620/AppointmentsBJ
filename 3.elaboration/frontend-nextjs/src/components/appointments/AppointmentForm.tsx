@@ -8,7 +8,7 @@ import { NeoAutocomplete } from "@/src/components/ui/NeoAutocomplete";
 import { AppointmentPayload } from "@/src/services/appointments.service";
 
 const appointmentSchema = z.object({
-  supplier: z.string().min(2, "Proveedor requerido"),
+  supplier: z.string().trim().min(1, "Proveedor requerido"),
   product_line: z.string().min(2, "Sublinea requerida"),
   scheduled_date: z.string().min(1, "Fecha requerida"),
   scheduled_time: z.string().min(1, "Hora requerida"),
