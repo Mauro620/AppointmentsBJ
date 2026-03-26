@@ -4,5 +4,6 @@ djangorestframework-simplejwt
 dj-database-url
 psycopg2-binary
 django-cors-headers
+django-filter
 drf-spectacular
 python-dotenv
