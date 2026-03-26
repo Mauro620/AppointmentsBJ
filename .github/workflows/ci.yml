@@ -9,15 +9,35 @@ on:
 jobs:
   backend-lint-test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: retail_db
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: root
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U admin -d retail_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      POSTGRES_DB: retail_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: root
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: 5432
     defaults:
       run:
         working-directory: 3.elaboration/backend-djangorest
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
@@ -42,10 +62,10 @@ jobs:
         working-directory: 3.elaboration/frontend-nextjs
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Install Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: 18
 
