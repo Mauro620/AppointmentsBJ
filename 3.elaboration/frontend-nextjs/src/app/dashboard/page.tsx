@@ -14,6 +14,9 @@ export default function DashboardPage() {
     filters,
     error,
     isLoading,
+    totalCount,
+    hasNextPage,
+    hasPreviousPage,
     options,
     updatingId,
     setFilters,
@@ -64,6 +67,9 @@ export default function DashboardPage() {
           isLoading={isLoading}
           error={error}
           updatingId={updatingId}
+          totalCount={totalCount}
+          hasNextPage={hasNextPage}
+          hasPreviousPage={hasPreviousPage}
           onFiltersChange={setFilters}
           onStatusChange={handleStatusChange}
         />

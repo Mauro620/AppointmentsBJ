@@ -1,4 +1,4 @@
-export type AppointmentStatus = "scheduled" | "delivered" | "cancelled";
+export type AppointmentStatus = "scheduled" | "in_progress" | "delivered" | "cancelled";
 
 export interface User {
   id: string;

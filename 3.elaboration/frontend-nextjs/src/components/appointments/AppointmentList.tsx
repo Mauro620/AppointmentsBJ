@@ -8,15 +8,24 @@ interface AppointmentListProps {
   isLoading: boolean;
   error: string | null;
   updatingId: string | null;
+  totalCount: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
   filters: {
     supplier?: string;
     product_line?: string;
     status?: string;
+    scheduled_from?: string;
+    scheduled_to?: string;
+    page?: number;
   };
   onFiltersChange: (filters: {
     supplier?: string;
     product_line?: string;
     status?: string;
+    scheduled_from?: string;
+    scheduled_to?: string;
+    page?: number;
   }) => void;
   onStatusChange: (id: string, status: Appointment["status"]) => Promise<void>;
 }
@@ -24,6 +33,7 @@ interface AppointmentListProps {
 const statusPills = [
   { value: "", label: "Todas" },
   { value: "scheduled", label: "Programada" },
+  { value: "in_progress", label: "En proceso" },
   { value: "delivered", label: "Entregada" },
   { value: "cancelled", label: "Cancelada" },
 ];
@@ -33,10 +43,25 @@ export const AppointmentList = ({
   isLoading,
   error,
   updatingId,
+  totalCount,
+  hasNextPage,
+  hasPreviousPage,
   filters,
   onFiltersChange,
   onStatusChange,
 }: AppointmentListProps) => {
+  const page = filters.page ?? 1;
+
+  const toIsoDateTime = (date: string, isEnd: boolean): string | undefined => {
+    if (!date) {
+      return undefined;
+    }
+    return `${date}T${isEnd ? "23:59:59" : "00:00:00"}`;
+  };
+
+  const fromDateValue = filters.scheduled_from ? filters.scheduled_from.slice(0, 10) : "";
+  const toDateValue = filters.scheduled_to ? filters.scheduled_to.slice(0, 10) : "";
+
   return (
     <section className="w-full max-w-full space-y-4 overflow-x-hidden md:space-y-6">
       <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
@@ -46,7 +71,7 @@ export const AppointmentList = ({
             <button
               key={pill.value || "all"}
               type="button"
-              onClick={() => onFiltersChange({ ...filters, status: pill.value || undefined })}
+              onClick={() => onFiltersChange({ ...filters, status: pill.value || undefined, page: 1 })}
               className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
                 isActive
                   ? "neo-inset text-slate-900"
@@ -59,19 +84,45 @@ export const AppointmentList = ({
         })}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <input
           className="neo-inset w-full rounded-2xl border-0 px-4 py-3 text-sm text-slate-900 outline-none"
           placeholder="Proveedor"
           value={filters.supplier ?? ""}
-          onChange={(event) => onFiltersChange({ ...filters, supplier: event.target.value || undefined })}
+          onChange={(event) =>
+            onFiltersChange({ ...filters, supplier: event.target.value || undefined, page: 1 })
+          }
         />
         <input
           className="neo-inset w-full rounded-2xl border-0 px-4 py-3 text-sm text-slate-900 outline-none"
           placeholder="Sublinea"
           value={filters.product_line ?? ""}
           onChange={(event) =>
-            onFiltersChange({ ...filters, product_line: event.target.value || undefined })
+            onFiltersChange({ ...filters, product_line: event.target.value || undefined, page: 1 })
+          }
+        />
+        <input
+          className="neo-inset w-full rounded-2xl border-0 px-4 py-3 text-sm text-slate-900 outline-none"
+          type="date"
+          value={fromDateValue}
+          onChange={(event) =>
+            onFiltersChange({
+              ...filters,
+              scheduled_from: toIsoDateTime(event.target.value, false),
+              page: 1,
+            })
+          }
+        />
+        <input
+          className="neo-inset w-full rounded-2xl border-0 px-4 py-3 text-sm text-slate-900 outline-none"
+          type="date"
+          value={toDateValue}
+          onChange={(event) =>
+            onFiltersChange({
+              ...filters,
+              scheduled_to: toIsoDateTime(event.target.value, true),
+              page: 1,
+            })
           }
         />
       </div>
@@ -104,6 +155,31 @@ export const AppointmentList = ({
           />
         ))}
       </div>
+
+      {!isLoading && appointments.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--neo-surface)] px-4 py-3 shadow-[8px_8px_16px_var(--neo-shadow-dark),-8px_-8px_16px_var(--neo-shadow-light)]">
+          <p className="text-sm text-slate-700">Total: {totalCount}</p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="neo-button min-h-11 rounded-xl px-3 text-sm disabled:opacity-60"
+              disabled={!hasPreviousPage}
+              onClick={() => onFiltersChange({ ...filters, page: Math.max(page - 1, 1) })}
+            >
+              Anterior
+            </button>
+            <span className="text-sm font-semibold text-slate-700">Pagina {page}</span>
+            <button
+              type="button"
+              className="neo-button min-h-11 rounded-xl px-3 text-sm disabled:opacity-60"
+              disabled={!hasNextPage}
+              onClick={() => onFiltersChange({ ...filters, page: page + 1 })}
+            >
+              Siguiente
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

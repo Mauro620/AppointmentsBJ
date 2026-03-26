@@ -5,6 +5,8 @@ export interface AppointmentFilters {
   supplier?: string;
   product_line?: string;
   status?: string;
+  scheduled_from?: string;
+  scheduled_to?: string;
   page?: number;
 }
 

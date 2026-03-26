@@ -10,18 +10,29 @@ interface AppointmentCardProps {
 
 const statusStyles: Record<string, string> = {
   scheduled: "border border-amber-300 bg-amber-100 text-amber-900",
+  in_progress: "border border-sky-300 bg-sky-100 text-sky-900",
   delivered: "border border-emerald-300 bg-emerald-100 text-emerald-900",
   cancelled: "border border-rose-300 bg-rose-100 text-rose-900",
 };
 
 const statusLabels: Record<string, string> = {
   scheduled: "Programada",
+  in_progress: "En proceso",
   delivered: "Entregada",
   cancelled: "Cancelada",
 };
 
 export const AppointmentCard = ({ appointment, onStatusChange, isUpdating }: AppointmentCardProps) => {
-  const canUpdate = appointment.status === "scheduled";
+  const canUpdate = appointment.status !== "delivered" && appointment.status !== "cancelled";
+
+  const statusOptionsByCurrent: Record<string, Appointment["status"][]> = {
+    scheduled: ["scheduled", "in_progress", "delivered", "cancelled"],
+    in_progress: ["in_progress", "delivered", "cancelled"],
+    delivered: ["delivered"],
+    cancelled: ["cancelled"],
+  };
+
+  const statusOptions = statusOptionsByCurrent[appointment.status] ?? [appointment.status];
 
   return (
     <article className="neo-card w-full max-w-full overflow-x-hidden rounded-3xl border border-slate-200/70 bg-[var(--neo-surface)] p-4 md:p-5">
@@ -46,9 +57,11 @@ export const AppointmentCard = ({ appointment, onStatusChange, isUpdating }: App
             className="neo-inset min-h-11 rounded-xl px-3 text-xs font-semibold text-slate-800 outline-none disabled:cursor-not-allowed disabled:opacity-60"
             aria-label={`Actualizar estado de cita ${appointment.supplier}`}
           >
-            <option value="scheduled">Programada</option>
-            <option value="delivered">Entregada</option>
-            <option value="cancelled">Cancelada</option>
+            {statusOptions.map((status) => (
+              <option key={status} value={status}>
+                {statusLabels[status] ?? status}
+              </option>
+            ))}
           </select>
         </div>
       </div>

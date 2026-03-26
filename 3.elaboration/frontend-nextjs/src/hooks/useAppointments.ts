@@ -12,9 +12,12 @@ import { Appointment } from "@/src/types/models";
 
 export const useAppointments = (initialFilters: AppointmentFilters = {}) => {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [filters, setFilters] = useState<AppointmentFilters>(initialFilters);
+  const [filters, setFilters] = useState<AppointmentFilters>({ page: 1, ...initialFilters });
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [totalCount, setTotalCount] = useState<number>(0);
+  const [hasNextPage, setHasNextPage] = useState<boolean>(false);
+  const [hasPreviousPage, setHasPreviousPage] = useState<boolean>(false);
   const [options, setOptions] = useState<AppointmentOptions>({
     suppliers: [],
     product_lines: [],
@@ -30,6 +33,9 @@ export const useAppointments = (initialFilters: AppointmentFilters = {}) => {
         (a, b) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime()
       );
       setAppointments(sorted);
+      setTotalCount(response.count);
+      setHasNextPage(Boolean(response.next));
+      setHasPreviousPage(Boolean(response.previous));
     } catch {
       setError("No se pudieron cargar las citas");
     } finally {
@@ -74,6 +80,9 @@ export const useAppointments = (initialFilters: AppointmentFilters = {}) => {
   return {
     appointments,
     filters,
+    totalCount,
+    hasNextPage,
+    hasPreviousPage,
     isLoading,
     error,
     options,
